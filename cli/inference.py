@@ -3,27 +3,26 @@ from build_dataset import GENRES
 from evaluate.song_level import build_model_from_config
 from pathlib import Path
 
+CHECKPOINT_PATH = "experiments/dr0.25-wd1e-4-bnT-200ep/20260803-164349_final/checkpoint.pt"
 
-def load_model(PATH_TO_MODEL=None):
+
+def load_model(checkpoint_path):
     """
     Load the model and its state dictionary from specified checkpoint path,
     reading the checkpoint's config.json to build the right architecture
     (dropout_rate, use_batchnorm)
 
     Args:
-        PATH_TO_MODEL (str): Path to the checkpoint.pt file
+        checkpoint_path (str): Path to the checkpoint.pt file
             The checkpoint's config is found within the same folder
 
     Returns: Tuple containing:
         model: The loaded model with the state dictionary applied.
         label_mapping: A dictionary mapping class indices to genre labels.
     """
-    if PATH_TO_MODEL is None:
-        raise ValueError("load_model requires a checkpoint path")
-
-    config_path = Path(PATH_TO_MODEL).parent/"config.json"
+    config_path = Path(checkpoint_path).parent/"config.json"
     model = build_model_from_config(config_path)
-    checkpoint = torch.load(PATH_TO_MODEL)
+    checkpoint = torch.load(checkpoint_path, map_location="cpu")
     model.load_state_dict(checkpoint['model_state_dict'])
     model.eval()
     index_to_genre = {i: genre for i, genre in enumerate(GENRES)}

@@ -1,11 +1,11 @@
-from evaluate.metrics import total_accuracy, per_genre, confusion_matrix
+from evaluate.metrics import accuracy, per_genre, confusion_matrix
 import pytest
 
 
-def test_total_accuracy():
+def test_accuracy():
     true = ["jazz", "rock", "blues"]
     pred = ["jazz", "rock", "jazz"]
-    assert total_accuracy(true, pred) == pytest.approx(2/3)
+    assert accuracy(true, pred) == pytest.approx(2/3)
 
 
 def test_per_genre_accuracy():

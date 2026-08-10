@@ -1,28 +1,45 @@
 from sklearn.metrics import accuracy_score, classification_report
 import numpy as np
+# I imported sklearn for my own veridication testing of my metrics which
+# ends up only being used in main function for this file
 
 
-def total_accuracy(true_labels, predicted_labels):
+def accuracy(true_labels, predicted_labels):
     """
     Compares each predicted genre label with the corresponding true
-    genre label and returns the proportion of correct predictions
+    genre label and returns the proportion of correct predictions. Refactored
+    to work for either segment or song level data or genre-index arrays
+    instead of name strings, this is dependent on what the caller passes
+    as an argument
 
     Args:
-        true_label (list[str]): the actual genres from the test data
-        predicted_labels (list[str]): the genres predicted by the model
+        true_label (list[str]) or array-like: the actual genres from the
+        test data
+        predicted_labels (list[str]) or array-like: the genres predicted
+        by the model
 
     Returns:
         accuracy (float): The overall accuracy, the number of correct
         predictions divided by the total number of predictions
         range 0.0-1.0
+    Raises:
+        ValueError: if true_labels and predicted_labels have different lengths
+            a more specific error is raised must describe the same examples
+            and prints the length differences
+        ValueError: checks for if there are zero examples passed in from
+        true_labels
     """
-    count = 0
-    for genre in range(len(true_labels)):
-        if true_labels[genre] == predicted_labels[genre]:
-            count += 1
-
-    accuracy = count/len(true_labels)
-    return accuracy
+    true_labels = np.asarray(true_labels)
+    predicted_labels = np.asarray(predicted_labels)
+    if len(true_labels) != len(predicted_labels):
+        raise ValueError(
+            f"true label has {len(true_labels)}"
+            f"Predicted labels has {len(predicted_labels)}"
+            "Must describe the same examples "
+        )
+    if len(true_labels) == 0:
+        raise ValueError("Accuracy got zero examples")
+    return float((true_labels == predicted_labels).mean())
 
 
 def per_genre(true_labels, predicted_labels):
@@ -111,17 +128,25 @@ def top_k_accuracy(probabilities, true_label_indices, k=2):
     Returns:
         Float fraction of the number of segments or songs that had the
         true label within their top k predictions
+    Raises:
+        ValueError: if there are not any examples found in probabilites, array
+        has no rows
+        ValueError: if k is greater than the number of genre classes in
+        probabilities
     """
+    # turn into nparray to call shape for error handling
+    probabilities = np.asanyarray(probabilities)
+    true_label_indices = np.asanyarray(true_label_indices)
+
+    if probabilities.shape[0] == 0:
+        raise ValueError("No example segments are given, accuracy is undefined")
+    if k > probabilities.shape[1]:
+        raise ValueError(f"k = {k} is greater than total number of classes(genres) ="
+                         f" {probabilities.shape[1]}")
     sorted_indices = np.argsort(probabilities, axis=1)
     top_k_indices = sorted_indices[:, -k:]
-    N = probabilities.shape[0]
-    count = 0
 
-    for i in range(N):
-        if true_label_indices[i] in top_k_indices[i]:
-            count += 1
-
-    return count / N
+    return float(np.any(true_label_indices[:, None] == top_k_indices, axis=1).mean())
 
 
 def main():
@@ -132,7 +157,7 @@ def main():
     true_labels = ["rock", "jazz", "rock", "pop", "jazz", "rock"]
     predicted_labels = ["rock", "jazz", "pop", "pop", "rock", "rock"]
 
-    my_accuracy = total_accuracy(true_labels, predicted_labels)
+    my_accuracy = accuracy(true_labels, predicted_labels)
     print(f"My accuracy: {my_accuracy}")
 
     sk_accuracy = accuracy_score(true_labels, predicted_labels)
