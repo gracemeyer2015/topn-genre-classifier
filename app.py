@@ -13,13 +13,27 @@ CHECKPOINT_PATH = "experiments/dr0.25-wd1e-4-bnT-200ep/20260803-164349_final/che
 # Whole script reruns on every upload. cached so the checkpoint loads once
 @st.cache_resource
 def get_model():
+    """
+    Load and cache the trained model so it only loads once per session.
+
+    Returns:
+        tuple: (model, label_mapping) from load_model().
+    """
     return load_model(CHECKPOINT_PATH)
 
 
 def get_song_info(path, fallback_name):
-    """Read artist/title tags off the file; fall back to the filename if
-    tags are missing (easy=True gives a plain dict across mp3/flac/ogg/etc,
-    instead of a different tag-frame API per format)."""
+    """
+    Read artist/title tags off the file, falling back to the filename
+    if tags are missing.
+
+    Args:
+        path (str): Path to the audio file.
+        fallback_name (str): Used as the title if no tags are found.
+
+    Returns:
+        tuple: (artist, title), both str.
+    """
     try:
         tags = mutagen.File(path, easy=True)
         artist = tags.get("artist", [None])[0] if tags else None
