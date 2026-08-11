@@ -1,6 +1,6 @@
 # entry: argparse full flow of CLI process
 from cli.validation import validate_audio_file
-from cli.inference import load_model, predict_genre
+from cli.inference import load_model, predict_genre, CHECKPOINT_PATH
 from preprocess import melspectrogram_from_audio, segment_audio, DEFAULT_SR
 from build_dataset import apply_normalization
 import argparse
@@ -73,8 +73,7 @@ def main():
         return
 
     tensors = preprocess_audio_file(args.audio_file)
-    model, label_mapping = load_model("experiments/dr0.25-wd1e-4-bnT-200ep"
-                                      "/20260803-164349_final/checkpoint.pt")
+    model, label_mapping = load_model(CHECKPOINT_PATH)
     results = predict_genre(model, tensors, label_mapping, args.top_n)
 
     for genre, conf in results:

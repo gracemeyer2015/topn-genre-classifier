@@ -12,8 +12,8 @@ def generate_predictions(model, test_data_file_path):
 
     Args:
         model: A trained PyTorch model
-        test_data_file_path (str): .npz file containing the X specsy genre
-        labels as integers matching format of build_dataset.py
+        test_data_file_path (str): .npz file containing the X specs
+        and y genre label from original build_dataset.py
 
     Returns:
         tuple: (predicted_labels, true_labels) each a list of genre strings,

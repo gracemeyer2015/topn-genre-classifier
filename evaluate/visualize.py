@@ -13,7 +13,9 @@ plt.rcParams["ytick.labelsize"] = 8
 plt.rcParams["axes.titlepad"] = 20
 
 
-def plot_confusion_matrix(confusion_matrix, genres=GENRES, output_path="confusion_matrix.png"):
+def plot_confusion_matrix(confusion_matrix, genres=GENRES,
+                          title='Genre Confusion Matrix',
+                          output_path="confusion_matrix.png"):
     """
     Plots the confusion matrix as a heatmap and saves it
 
@@ -39,7 +41,7 @@ def plot_confusion_matrix(confusion_matrix, genres=GENRES, output_path="confusio
     # Used later for text color changes
     max_count = max(max(r) for r in matrix)
 
-    fig, ax = plt.subplots(figsize=(8, 7))
+    fig, ax = plt.subplots(figsize=(11, 9))
     im = ax.imshow(matrix, cmap="Blues")
     cbar = fig.colorbar(im, ax=ax, label="Count", pad=0.02)
     cbar.outline.set_visible(False)
@@ -49,7 +51,7 @@ def plot_confusion_matrix(confusion_matrix, genres=GENRES, output_path="confusio
     ax.set_yticks(range(len(genres)))
     ax.set_yticklabels(genres)
 
-    ax.set_title("Genre Confusion Matrix Per Segment", fontweight="bold")
+    ax.set_title(title, fontweight="bold")
     ax.set_xlabel("Predicted Genre", labelpad=12)
     ax.set_ylabel("True Genre", labelpad=12)
 
@@ -71,10 +73,11 @@ def plot_confusion_matrix(confusion_matrix, genres=GENRES, output_path="confusio
 
     fig.tight_layout(pad=5.0)
     fig.savefig(output_path, dpi=300, bbox_inches="tight")
-    plt.show()
+    plt.close(fig)
 
 
 def plot_per_genre_accuracy(per_genre_accuracy, genres=GENRES,
+                            title="Per Genre Accuracy",
                             output_path="per_genre_accuracy.png"):
     """
     Plots a per genre test accuracy and saves it to
@@ -102,12 +105,11 @@ def plot_per_genre_accuracy(per_genre_accuracy, genres=GENRES,
 
     ax.set_xlabel("Genre", labelpad=16)
     ax.set_ylabel("Accuracy", labelpad=12)
-    ax.set_title("Per-Genre Test Accuracy", fontweight="bold")
+    ax.set_title(title, fontweight="bold")
     ax.set_xticks(range(len(genres)))
-    ax.set_xticklabels(genres, rotation=45, ha='right', rotation_mode="anchor")
     ax.set_xticklabels(genres, rotation=45, ha='right', rotation_mode="anchor")
     ax.tick_params(axis='y')
 
     fig.tight_layout(pad=2.0)
     fig.savefig(output_path, dpi=300, bbox_inches="tight")
-    plt.show()
+    plt.close(fig)
